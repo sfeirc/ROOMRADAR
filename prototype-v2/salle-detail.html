@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room Radar - Détail salle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Drawer Navigation -->
+    <nav class="drawer">
+      <div class="drawer-header">
+        <div class="drawer-logo">
+          <span>📡</span>
+          Room Radar
+        </div>
+      </div>
+
+      <div class="drawer-nav">
+        <a href="index.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">🗺️</span>
+          <span>Vue Carte</span>
+        </a>
+        <a href="liste.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">📋</span>
+          <span>Liste des salles</span>
+        </a>
+        <a href="historique.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">📅</span>
+          <span>Mes réservations</span>
+        </a>
+        <a href="signalement.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">⚠️</span>
+          <span>Signalements</span>
+        </a>
+        <a href="admin.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">⚙️</span>
+          <span>Administration</span>
+        </a>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="user-profile">
+          <div class="user-avatar">MD</div>
+          <div class="user-info">
+            <div class="user-name">Marie Dupont</div>
+            <div class="user-role">FIL A1</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <button class="btn btn-ghost" onclick="window.history.back()">
+          ← Retour
+        </button>
+        
+        <div class="top-bar-actions">
+          <button class="icon-btn" onclick="alert('Scanner un QR Code')">
+            📷
+          </button>
+          <button class="icon-btn" onclick="alert('Notifications')">
+            🔔
+            <span class="badge-notif">3</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-container">
+        <div class="detail-layout">
+          <!-- Main Content -->
+          <div>
+            <div class="detail-card">
+              <img id="salleImage" class="detail-image" alt="">
+              
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 2rem;">
+                <div>
+                  <h1 class="detail-title" id="salleNom"></h1>
+                  <p class="detail-subtitle" id="salleRef"></p>
+                </div>
+                <div id="dispoBadge"></div>
+              </div>
+
+              <div class="detail-info-grid">
+                <div class="detail-info-item">
+                  <span class="detail-info-label">Capacité</span>
+                  <span class="detail-info-value" id="salleCapacite"></span>
+                </div>
+                <div class="detail-info-item">
+                  <span class="detail-info-label">Surface</span>
+                  <span class="detail-info-value" id="salleSurface"></span>
+                </div>
+                <div class="detail-info-item">
+                  <span class="detail-info-label">Type</span>
+                  <span class="detail-info-value" id="salleType" style="font-size: 1.1rem;"></span>
+                </div>
+                <div class="detail-info-item">
+                  <span class="detail-info-label">Localisation</span>
+                  <span class="detail-info-value" id="salleLocalisation" style="font-size: 1.1rem;"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Matériel -->
+            <div class="detail-card">
+              <h2 class="section-title">Matériel disponible</h2>
+              <div class="material-list" id="materielList"></div>
+            </div>
+
+            <!-- Planning -->
+            <div class="detail-card">
+              <h2 class="section-title">Planning du jour</h2>
+              <div class="timeline" id="planning"></div>
+            </div>
+          </div>
+
+          <!-- Sidebar -->
+          <div>
+            <!-- Actions de réservation -->
+            <div class="detail-card">
+              <h2 class="section-title">Réserver</h2>
+              <button class="btn btn-primary" style="width: 100%; margin-bottom: 1rem; justify-content: center;" onclick="reserverSalle()">
+                📅 Réserver maintenant
+              </button>
+              <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="reserverMultiple()">
+                📆 Réservation groupée
+              </button>
+            </div>
+
+            <!-- Actions rapides -->
+            <div class="detail-card">
+              <h2 class="section-title">Actions</h2>
+              <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.75rem; justify-content: center;" onclick="alert('Signaler un problème')">
+                ⚠️ Signaler matériel
+              </button>
+              <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="alert('Signaler un objet')">
+                🔍 Objet oublié
+              </button>
+            </div>
+
+            <!-- Localisation -->
+            <div class="detail-card">
+              <h2 class="section-title">Localisation</h2>
+              <div style="text-align: center; padding: 2.5rem; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 0.75rem; color: white;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">📍</div>
+                <p style="font-weight: 600; font-size: 1.1rem;" id="salleLocInfo"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../mock-data.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const salleId = params.get('id');
+    const salle = getSalleById(salleId);
+
+    if (!salle) {
+      alert('Salle non trouvée');
+      window.location.href = 'liste.html';
+    }
+
+    // Afficher les infos
+    document.getElementById('salleImage').src = salle.image;
+    document.getElementById('salleImage').alt = salle.nom;
+    document.getElementById('salleNom').textContent = salle.nom;
+    document.getElementById('salleRef').textContent = `${salle.reference} • ${salle.batiment} • Étage ${salle.etage}`;
+    document.getElementById('salleCapacite').textContent = `${salle.capacite}`;
+    document.getElementById('salleSurface').textContent = `${salle.surface} m²`;
+    document.getElementById('salleType').textContent = salle.type;
+    document.getElementById('salleLocalisation').textContent = `${salle.batiment}`;
+    document.getElementById('salleLocInfo').textContent = `${salle.batiment}, Étage ${salle.etage}`;
+
+    // Badge disponibilité
+    document.getElementById('dispoBadge').innerHTML = `
+      <span class="badge ${salle.disponible ? 'badge-success' : 'badge-danger'}" style="font-size: 1rem; padding: 0.75rem 1.25rem;">
+        ${salle.disponible ? '✓ Disponible' : '✗ Occupée'}
+      </span>
+    `;
+
+    // Matériel
+    document.getElementById('materielList').innerHTML = salle.materiel.map(m => `
+      <div class="material-item">
+        <span style="font-size: 1.25rem;">✓</span>
+        <span>${m}</span>
+      </div>
+    `).join('');
+
+    // Planning
+    const creneaux = [
+      { debut: '08:00', fin: '10:00' },
+      { debut: '10:00', fin: '12:00' },
+      { debut: '12:00', fin: '14:00' },
+      { debut: '14:00', fin: '16:00' },
+      { debut: '16:00', fin: '18:00' },
+      { debut: '18:00', fin: '20:00' }
+    ];
+
+    document.getElementById('planning').innerHTML = creneaux.map(creneau => {
+      const reservation = salle.reservations.find(r => 
+        r.debut === creneau.debut && r.date === '2025-11-26'
+      );
+
+      return `
+        <div class="timeline-slot">
+          <div class="timeline-time">${creneau.debut}</div>
+          <div class="timeline-content ${reservation ? 'occupied' : ''}">
+            ${reservation ? `
+              <div class="timeline-event-title">${reservation.motif}</div>
+              <div class="timeline-event-user">${reservation.utilisateur}</div>
+            ` : `
+              <div style="color: var(--text-gray); font-weight: 500;">Libre</div>
+            `}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    function reserverSalle() {
+      window.location.href = `reservation.html?salle=${salleId}`;
+    }
+
+    function reserverMultiple() {
+      window.location.href = `reservation.html?salle=${salleId}&multiple=true`;
+    }
+  </script>
+</body>
+</html>
+

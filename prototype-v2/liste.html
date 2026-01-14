@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room Radar - Liste des salles</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Drawer Navigation -->
+    <nav class="drawer">
+      <div class="drawer-header">
+        <div class="drawer-logo">
+          <span>📡</span>
+          Room Radar
+        </div>
+      </div>
+
+      <div class="drawer-nav">
+        <a href="index.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">🗺️</span>
+          <span>Vue Carte</span>
+        </a>
+        <a href="liste.html" class="drawer-nav-item active">
+          <span class="drawer-nav-icon">📋</span>
+          <span>Liste des salles</span>
+        </a>
+        <a href="historique.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">📅</span>
+          <span>Mes réservations</span>
+        </a>
+        <a href="signalement.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">⚠️</span>
+          <span>Signalements</span>
+        </a>
+        <a href="admin.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">⚙️</span>
+          <span>Administration</span>
+        </a>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="user-profile">
+          <div class="user-avatar">MD</div>
+          <div class="user-info">
+            <div class="user-name">Marie Dupont</div>
+            <div class="user-role">FIL A1</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div class="search-bar-top">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            class="search-input-top" 
+            placeholder="Rechercher une salle..."
+            id="searchInput"
+          >
+        </div>
+        
+        <div class="top-bar-actions">
+          <button class="icon-btn" onclick="alert('Scanner un QR Code')">
+            📷
+          </button>
+          <button class="icon-btn" onclick="alert('Notifications')">
+            🔔
+            <span class="badge-notif">3</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Toutes les salles</h1>
+            <p class="page-description">Parcourez et filtrez toutes les salles disponibles</p>
+          </div>
+          <button class="btn btn-primary" onclick="window.location.href='reservation.html'">
+            + Nouvelle réservation
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+          <div class="filters-grid">
+            <div class="filter-group">
+              <label class="filter-label">Type de salle</label>
+              <select id="filterType" class="filter-select" onchange="appliquerFiltres()">
+                <option value="">Tous les types</option>
+                <option value="Amphithéâtre">Amphithéâtre</option>
+                <option value="Salle TP">Salle TP</option>
+                <option value="Salle TD">Salle TD</option>
+                <option value="Salle de réunion">Salle de réunion</option>
+                <option value="Laboratoire">Laboratoire</option>
+                <option value="Atelier">Atelier</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">Capacité minimale</label>
+              <select id="filterCapacite" class="filter-select" onchange="appliquerFiltres()">
+                <option value="">Toutes capacités</option>
+                <option value="10">10+ personnes</option>
+                <option value="20">20+ personnes</option>
+                <option value="30">30+ personnes</option>
+                <option value="50">50+ personnes</option>
+                <option value="100">100+ personnes</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">Disponibilité</label>
+              <select id="filterDispo" class="filter-select" onchange="appliquerFiltres()">
+                <option value="">Toutes</option>
+                <option value="true">Disponibles uniquement</option>
+                <option value="false">Occupées uniquement</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">&nbsp;</label>
+              <button class="btn btn-secondary" onclick="resetFiltres()" style="width: 100%;">
+                ↺ Réinitialiser
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Count -->
+        <div style="margin-bottom: 1.5rem; color: var(--text-gray); font-weight: 500;">
+          <span id="resultCount"></span>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="cards-grid" id="sallesGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../mock-data.js"></script>
+  <script>
+    function appliquerFiltres() {
+      const recherche = document.getElementById('searchInput').value;
+      const type = document.getElementById('filterType').value;
+      const capaciteMin = document.getElementById('filterCapacite').value;
+      const dispo = document.getElementById('filterDispo').value;
+
+      const criteres = {
+        recherche: recherche,
+        type: type || undefined,
+        capaciteMin: capaciteMin ? parseInt(capaciteMin) : undefined,
+        disponible: dispo ? (dispo === 'true') : undefined
+      };
+
+      const salles = filtrerSalles(criteres);
+      afficherSalles(salles);
+      document.getElementById('resultCount').textContent = `${salles.length} salle(s) trouvée(s)`;
+    }
+
+    function resetFiltres() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterType').value = '';
+      document.getElementById('filterCapacite').value = '';
+      document.getElementById('filterDispo').value = '';
+      appliquerFiltres();
+    }
+
+    function afficherSalles(salles) {
+      const grid = document.getElementById('sallesGrid');
+      
+      if (salles.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3 class="empty-title">Aucune salle trouvée</h3>
+            <p>Essayez de modifier vos critères de recherche</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = salles.map(salle => `
+        <div class="card" onclick="window.location.href='salle-detail.html?id=${salle.id}'">
+          <img src="${salle.image}" alt="${salle.nom}" class="card-image">
+          <div class="card-content">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">${salle.nom}</h3>
+                <p class="card-subtitle">${salle.reference} • ${salle.batiment}</p>
+              </div>
+              <span class="badge ${salle.disponible ? 'badge-success' : 'badge-danger'}">
+                ${salle.disponible ? '✓' : '✗'}
+              </span>
+            </div>
+            
+            <div class="card-info">
+              <div class="info-row">
+                <div class="info-icon">👥</div>
+                <span>${salle.capacite} personnes</span>
+              </div>
+              <div class="info-row">
+                <div class="info-icon">📐</div>
+                <span>${salle.surface} m²</span>
+              </div>
+              <div class="info-row">
+                <div class="info-icon">🏢</div>
+                <span>${salle.type}</span>
+              </div>
+            </div>
+
+            <div class="card-tags">
+              ${salle.materiel.slice(0, 2).map(m => `<span class="tag">${m}</span>`).join('')}
+              ${salle.materiel.length > 2 ? `<span class="tag">+${salle.materiel.length - 2}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Recherche en temps réel
+    document.getElementById('searchInput').addEventListener('input', appliquerFiltres);
+
+    // Charger toutes les salles au démarrage
+    window.addEventListener('DOMContentLoaded', appliquerFiltres);
+  </script>
+</body>
+</html>
+

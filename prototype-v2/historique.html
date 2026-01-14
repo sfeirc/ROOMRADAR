@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room Radar - Mes réservations</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Drawer Navigation -->
+    <nav class="drawer">
+      <div class="drawer-header">
+        <div class="drawer-logo">
+          <span>📡</span>
+          Room Radar
+        </div>
+      </div>
+
+      <div class="drawer-nav">
+        <a href="index.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">🗺️</span>
+          <span>Vue Carte</span>
+        </a>
+        <a href="liste.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">📋</span>
+          <span>Liste des salles</span>
+        </a>
+        <a href="historique.html" class="drawer-nav-item active">
+          <span class="drawer-nav-icon">📅</span>
+          <span>Mes réservations</span>
+        </a>
+        <a href="signalement.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">⚠️</span>
+          <span>Signalements</span>
+        </a>
+        <a href="admin.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">⚙️</span>
+          <span>Administration</span>
+        </a>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="user-profile">
+          <div class="user-avatar">MD</div>
+          <div class="user-info">
+            <div class="user-name">Marie Dupont</div>
+            <div class="user-role">FIL A1</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div style="flex: 1;">
+          <button class="btn btn-primary" onclick="window.location.href='reservation.html'">
+            + Nouvelle réservation
+          </button>
+        </div>
+        
+        <div class="top-bar-actions">
+          <button class="icon-btn" onclick="alert('Scanner un QR Code')">
+            📷
+          </button>
+          <button class="icon-btn" onclick="alert('Notifications')">
+            🔔
+            <span class="badge-notif">3</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Mes réservations</h1>
+            <p class="page-description">Consultez et gérez vos réservations de salles</p>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid" style="margin-bottom: 2rem;">
+          <div class="stat-card">
+            <div class="stat-label">Réservations à venir</div>
+            <div class="stat-value" id="countAvenir">0</div>
+          </div>
+          <div class="stat-card" style="background: linear-gradient(135deg, #22c55e, #16a34a);">
+            <div class="stat-label">Réservations ce mois</div>
+            <div class="stat-value">5</div>
+          </div>
+        </div>
+
+        <!-- Réservations à venir -->
+        <div class="detail-card" style="margin-bottom: 2rem;">
+          <h2 class="section-title">À venir</h2>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Salle</th>
+                  <th>Date</th>
+                  <th>Horaire</th>
+                  <th>Motif</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reservationsAvenir"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Historique -->
+        <div class="detail-card">
+          <h2 class="section-title">Historique</h2>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Salle</th>
+                  <th>Date</th>
+                  <th>Horaire</th>
+                  <th>Motif</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="reservationsPassees"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../mock-data.js"></script>
+  <script>
+    function afficherReservations() {
+      const avenir = MOCK_DATA.mesReservations.filter(r => r.statut === 'confirmée');
+      const passees = MOCK_DATA.mesReservations.filter(r => r.statut === 'passée');
+
+      document.getElementById('countAvenir').textContent = avenir.length;
+
+      // À venir
+      const avenirTable = document.getElementById('reservationsAvenir');
+      if (avenir.length === 0) {
+        avenirTable.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 3rem; color: var(--text-gray);">Aucune réservation à venir</td></tr>';
+      } else {
+        avenirTable.innerHTML = avenir.map(resa => {
+          const dateObj = new Date(resa.date);
+          const dateFormatted = dateObj.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+          
+          return `
+            <tr>
+              <td>
+                <strong style="font-size: 1rem;">${resa.salle}</strong><br>
+                <span style="font-size: 0.85rem; color: var(--text-gray);">${resa.reference}</span>
+              </td>
+              <td style="font-weight: 600;">${dateFormatted}</td>
+              <td>${resa.debut} - ${resa.fin}</td>
+              <td>${resa.motif}</td>
+              <td><span class="badge badge-success">Confirmée</span></td>
+              <td>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;" onclick="modifierReservation(${resa.id})">
+                    ✏️
+                  </button>
+                  <button class="btn btn-danger" style="padding: 0.5rem 1rem; font-size: 0.85rem;" onclick="annulerReservation(${resa.id})">
+                    ✗
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Passées
+      const passeesTable = document.getElementById('reservationsPassees');
+      if (passees.length === 0) {
+        passeesTable.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 3rem; color: var(--text-gray);">Aucune réservation passée</td></tr>';
+      } else {
+        passeesTable.innerHTML = passees.map(resa => {
+          const dateObj = new Date(resa.date);
+          const dateFormatted = dateObj.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+          
+          return `
+            <tr style="opacity: 0.6;">
+              <td>
+                <strong>${resa.salle}</strong><br>
+                <span style="font-size: 0.85rem; color: var(--text-gray);">${resa.reference}</span>
+              </td>
+              <td>${dateFormatted}</td>
+              <td>${resa.debut} - ${resa.fin}</td>
+              <td>${resa.motif}</td>
+              <td><span class="badge" style="background: var(--border); color: var(--text-gray);">Passée</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function modifierReservation(id) {
+      alert(`Modification de la réservation #${id}\n(Fonctionnalité à implémenter)`);
+    }
+
+    function annulerReservation(id) {
+      if (confirm('Êtes-vous sûr de vouloir annuler cette réservation ?')) {
+        alert(`Réservation #${id} annulée`);
+        afficherReservations();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', afficherReservations);
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room Radar - Réservation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Drawer Navigation -->
+    <nav class="drawer">
+      <div class="drawer-header">
+        <div class="drawer-logo">
+          <span>📡</span>
+          Room Radar
+        </div>
+      </div>
+
+      <div class="drawer-nav">
+        <a href="index.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">🗺️</span>
+          <span>Vue Carte</span>
+        </a>
+        <a href="liste.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">📋</span>
+          <span>Liste des salles</span>
+        </a>
+        <a href="historique.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">📅</span>
+          <span>Mes réservations</span>
+        </a>
+        <a href="signalement.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">⚠️</span>
+          <span>Signalements</span>
+        </a>
+        <a href="admin.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">⚙️</span>
+          <span>Administration</span>
+        </a>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="user-profile">
+          <div class="user-avatar">MD</div>
+          <div class="user-info">
+            <div class="user-name">Marie Dupont</div>
+            <div class="user-role">FIL A1</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <button class="btn btn-ghost" onclick="window.history.back()">
+          ← Retour
+        </button>
+        
+        <div class="top-bar-actions">
+          <button class="icon-btn" onclick="alert('Scanner un QR Code')">
+            📷
+          </button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="pageTitle">Nouvelle réservation</h1>
+            <p class="page-description">Remplissez le formulaire pour réserver une salle</p>
+          </div>
+        </div>
+
+        <div class="detail-layout">
+          <!-- Formulaire -->
+          <div>
+            <div class="detail-card">
+              <form id="reservationForm" onsubmit="return soumettreReservation(event)">
+                <div id="multipleAlert" style="display: none;" class="alert alert-warning">
+                  📆 Mode réservation groupée activé
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Salle *</label>
+                  <select id="salleSelect" class="form-select" required></select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Date *</label>
+                  <input type="date" id="dateInput" class="form-input" required min="2025-11-26">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                  <div class="form-group">
+                    <label class="form-label">Heure de début *</label>
+                    <input type="time" id="debutInput" class="form-input" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Heure de fin *</label>
+                    <input type="time" id="finInput" class="form-input" required>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Motif de la réservation *</label>
+                  <input type="text" id="motifInput" class="form-input" placeholder="Ex: Réunion de projet, TP, Présentation..." required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Remarques (optionnel)</label>
+                  <textarea id="remarquesInput" class="form-textarea" placeholder="Informations supplémentaires..."></textarea>
+                </div>
+
+                <div class="alert alert-warning">
+                  ⚠️ <strong>Règles de réservation</strong>
+                  <ul style="margin-top: 0.75rem; margin-left: 1.5rem; line-height: 1.8;">
+                    <li>Maximum 3 heures par créneau</li>
+                    <li>Réservation entre 8h et 20h uniquement</li>
+                    <li>Annulation possible jusqu'à 2h avant</li>
+                  </ul>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" class="btn btn-secondary" onclick="window.history.back()">
+                    Annuler
+                  </button>
+                  <button type="submit" class="btn btn-success">
+                    ✓ Confirmer la réservation
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Récapitulatif -->
+          <div>
+            <div class="detail-card" style="position: sticky; top: 90px;">
+              <h2 class="section-title">Récapitulatif</h2>
+              <div id="recap">
+                <div class="empty-state" style="padding: 2rem 1rem;">
+                  <div class="empty-icon" style="font-size: 3rem;">📝</div>
+                  <p style="font-size: 0.9rem;">Remplissez le formulaire</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../mock-data.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const salleParam = params.get('salle');
+    const multipleParam = params.get('multiple');
+
+    // Charger les salles
+    const salleSelect = document.getElementById('salleSelect');
+    MOCK_DATA.salles.forEach(salle => {
+      const option = document.createElement('option');
+      option.value = salle.id;
+      option.textContent = `${salle.nom} (${salle.reference}) - ${salle.capacite} pers.`;
+      if (salleParam && parseInt(salleParam) === salle.id) {
+        option.selected = true;
+      }
+      salleSelect.appendChild(option);
+    });
+
+    // Mode groupé
+    if (multipleParam) {
+      document.getElementById('pageTitle').textContent = 'Réservation groupée';
+      document.getElementById('multipleAlert').style.display = 'block';
+    }
+
+    // Date par défaut
+    const demain = new Date();
+    demain.setDate(demain.getDate() + 1);
+    document.getElementById('dateInput').value = demain.toISOString().split('T')[0];
+
+    // Mise à jour du récapitulatif
+    function updateRecap() {
+      const salleId = document.getElementById('salleSelect').value;
+      const date = document.getElementById('dateInput').value;
+      const debut = document.getElementById('debutInput').value;
+      const fin = document.getElementById('finInput').value;
+      const motif = document.getElementById('motifInput').value;
+
+      if (!salleId || !date || !debut || !fin) {
+        return;
+      }
+
+      const salle = getSalleById(salleId);
+      const dateObj = new Date(date);
+      const dateFormatted = dateObj.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+      document.getElementById('recap').innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          <div style="padding: 1rem; background: var(--bg-light); border-radius: 0.75rem;">
+            <div style="font-size: 0.85rem; color: var(--text-gray); margin-bottom: 0.5rem; font-weight: 600;">SALLE</div>
+            <div style="font-weight: bold; font-size: 1.1rem;">${salle.nom}</div>
+            <div style="font-size: 0.9rem; color: var(--text-gray); margin-top: 0.25rem;">${salle.reference}</div>
+          </div>
+          <div style="padding: 1rem; background: var(--bg-light); border-radius: 0.75rem;">
+            <div style="font-size: 0.85rem; color: var(--text-gray); margin-bottom: 0.5rem; font-weight: 600;">DATE</div>
+            <div style="font-weight: bold; font-size: 1.1rem;">${dateFormatted}</div>
+          </div>
+          <div style="padding: 1rem; background: var(--bg-light); border-radius: 0.75rem;">
+            <div style="font-size: 0.85rem; color: var(--text-gray); margin-bottom: 0.5rem; font-weight: 600;">HORAIRE</div>
+            <div style="font-weight: bold; font-size: 1.1rem;">${debut} - ${fin}</div>
+          </div>
+          ${motif ? `
+            <div style="padding: 1rem; background: var(--bg-light); border-radius: 0.75rem;">
+              <div style="font-size: 0.85rem; color: var(--text-gray); margin-bottom: 0.5rem; font-weight: 600;">MOTIF</div>
+              <div style="font-weight: bold; font-size: 1.1rem;">${motif}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // Écouter les changements
+    ['salleSelect', 'dateInput', 'debutInput', 'finInput', 'motifInput'].forEach(id => {
+      document.getElementById(id).addEventListener('change', updateRecap);
+      document.getElementById(id).addEventListener('input', updateRecap);
+    });
+
+    function soumettreReservation(event) {
+      event.preventDefault();
+      
+      const salle = getSalleById(document.getElementById('salleSelect').value);
+      const date = document.getElementById('dateInput').value;
+      const debut = document.getElementById('debutInput').value;
+      const fin = document.getElementById('finInput').value;
+      
+      alert(`✓ Réservation confirmée !\n\nSalle : ${salle.nom}\nDate : ${date}\nHoraire : ${debut} - ${fin}\n\nVous recevrez un email de confirmation.`);
+      window.location.href = 'historique.html';
+      
+      return false;
+    }
+
+    // Update récap initial
+    if (salleParam) {
+      setTimeout(updateRecap, 100);
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room Radar - Administration</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">📡</span>
+        Room Radar
+      </a>
+      
+      <nav>
+        <ul class="nav-tabs">
+          <li><a href="index.html">Rechercher</a></li>
+          <li><a href="historique.html">Mes réservations</a></li>
+          <li><a href="signalement.html">Signalements</a></li>
+          <li><a href="admin.html" class="active">Admin</a></li>
+        </ul>
+      </nav>
+      
+      <div class="user-menu">
+        <button class="btn btn-secondary" onclick="alert('Scan QR Code')">
+          📷 Scanner QR
+        </button>
+        <div class="user-info">
+          <div class="user-avatar">MD</div>
+          <span>Marie Dupont</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div class="page-header">
+      <h1 class="page-title">Administration</h1>
+      <p class="page-description">Gestion des salles, matériel et réservations</p>
+    </div>
+
+    <!-- Stats -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+      <div class="detail-card">
+        <div style="font-size: 0.9rem; color: var(--text-gray); margin-bottom: 0.5rem;">Total salles</div>
+        <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">6</div>
+      </div>
+      <div class="detail-card">
+        <div style="font-size: 0.9rem; color: var(--text-gray); margin-bottom: 0.5rem;">Réservations actives</div>
+        <div style="font-size: 2rem; font-weight: bold; color: var(--success);">12</div>
+      </div>
+      <div class="detail-card">
+        <div style="font-size: 0.9rem; color: var(--text-gray); margin-bottom: 0.5rem;">Signalements en cours</div>
+        <div style="font-size: 2rem; font-weight: bold; color: var(--warning);">1</div>
+      </div>
+      <div class="detail-card">
+        <div style="font-size: 0.9rem; color: var(--text-gray); margin-bottom: 0.5rem;">Taux d'occupation</div>
+        <div style="font-size: 2rem; font-weight: bold; color: var(--text-dark);">67%</div>
+      </div>
+    </div>
+
+    <!-- Onglets admin -->
+    <div style="display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 2px solid var(--border);">
+      <button class="btn btn-secondary" style="border-radius: 0; border-bottom: 3px solid var(--primary);" onclick="showTab('reservations')">
+        Toutes les réservations
+      </button>
+      <button class="btn btn-secondary" style="border-radius: 0;" onclick="showTab('salles')">
+        Gestion des salles
+      </button>
+      <button class="btn btn-secondary" style="border-radius: 0;" onclick="showTab('materiel')">
+        Gestion du matériel
+      </button>
+      <button class="btn btn-secondary" style="border-radius: 0;" onclick="showTab('signalements')">
+        Traiter signalements
+      </button>
+    </div>
+
+    <!-- Tab: Toutes les réservations -->
+    <div id="tabReservations" class="detail-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 class="section-title" style="margin: 0;">Toutes les réservations</h2>
+        <div>
+          <select class="form-select" style="margin-right: 1rem;">
+            <option>Toutes les salles</option>
+            <option>Amphi A</option>
+            <option>TP Info 1</option>
+          </select>
+          <button class="btn btn-secondary">📥 Exporter</button>
+        </div>
+      </div>
+      
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Salle</th>
+              <th>Utilisateur</th>
+              <th>Date</th>
+              <th>Horaire</th>
+              <th>Motif</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="allReservations"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab: Gestion salles -->
+    <div id="tabSalles" class="detail-card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 class="section-title" style="margin: 0;">Gestion des salles</h2>
+        <button class="btn btn-primary" onclick="alert('Ajouter une salle')">+ Ajouter une salle</button>
+      </div>
+      
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Référence</th>
+              <th>Type</th>
+              <th>Capacité</th>
+              <th>Matériel</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="sallesList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab: Gestion matériel -->
+    <div id="tabMateriel" class="detail-card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 class="section-title" style="margin: 0;">Gestion du matériel</h2>
+        <button class="btn btn-primary" onclick="alert('Ajouter du matériel')">+ Ajouter du matériel</button>
+      </div>
+      
+      <div class="cards-grid" id="materielCards"></div>
+    </div>
+
+    <!-- Tab: Signalements -->
+    <div id="tabSignalements" class="detail-card" style="display: none;">
+      <h2 class="section-title">Traiter les signalements</h2>
+      
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Salle</th>
+              <th>Description</th>
+              <th>Auteur</th>
+              <th>Date</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="signalementsAdmin"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="../mock-data.js"></script>
+  <script>
+    function showTab(tabName) {
+      // Cacher tous les tabs
+      document.getElementById('tabReservations').style.display = 'none';
+      document.getElementById('tabSalles').style.display = 'none';
+      document.getElementById('tabMateriel').style.display = 'none';
+      document.getElementById('tabSignalements').style.display = 'none';
+      
+      // Afficher le bon tab
+      if (tabName === 'reservations') {
+        document.getElementById('tabReservations').style.display = 'block';
+      } else if (tabName === 'salles') {
+        document.getElementById('tabSalles').style.display = 'block';
+      } else if (tabName === 'materiel') {
+        document.getElementById('tabMateriel').style.display = 'block';
+      } else if (tabName === 'signalements') {
+        document.getElementById('tabSignalements').style.display = 'block';
+      }
+    }
+
+    function loadAllReservations() {
+      const tbody = document.getElementById('allReservations');
+      let allResas = [];
+      
+      MOCK_DATA.salles.forEach(salle => {
+        salle.reservations.forEach(resa => {
+          allResas.push({
+            salle: salle.nom,
+            reference: salle.reference,
+            ...resa
+          });
+        });
+      });
+      
+      tbody.innerHTML = allResas.map(resa => {
+        const dateObj = new Date(resa.date);
+        const dateFormatted = dateObj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+        
+        return `
+          <tr>
+            <td>
+              <strong>${resa.salle}</strong><br>
+              <span style="font-size: 0.85rem; color: var(--text-gray);">${resa.reference}</span>
+            </td>
+            <td>${resa.utilisateur}</td>
+            <td>${dateFormatted}</td>
+            <td>${resa.debut} - ${resa.fin}</td>
+            <td>${resa.motif}</td>
+            <td>
+              <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;" onclick="alert('Modifier')">
+                ✏️
+              </button>
+              <button class="btn btn-danger" style="padding: 0.5rem 1rem; font-size: 0.85rem; margin-left: 0.5rem;" onclick="alert('Supprimer')">
+                ✗
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function loadSalles() {
+      const tbody = document.getElementById('sallesList');
+      
+      tbody.innerHTML = MOCK_DATA.salles.map(salle => `
+        <tr>
+          <td><strong>${salle.nom}</strong></td>
+          <td>${salle.reference}</td>
+          <td>${salle.type}</td>
+          <td>${salle.capacite} pers.</td>
+          <td>${salle.materiel.length} équipements</td>
+          <td>
+            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;" onclick="alert('Modifier ${salle.nom}')">
+              ✏️ Modifier
+            </button>
+            <button class="btn btn-danger" style="padding: 0.5rem 1rem; font-size: 0.85rem; margin-left: 0.5rem;" onclick="alert('Supprimer ${salle.nom}')">
+              ✗ Supprimer
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function loadMateriel() {
+      const container = document.getElementById('materielCards');
+      
+      // Extraire tout le matériel unique
+      const materielSet = new Set();
+      MOCK_DATA.salles.forEach(salle => {
+        salle.materiel.forEach(m => materielSet.add(m));
+      });
+      
+      container.innerHTML = Array.from(materielSet).map(mat => {
+        const sallesAvecMat = MOCK_DATA.salles.filter(s => s.materiel.includes(mat));
+        
+        return `
+          <div class="card">
+            <div class="card-content">
+              <h3 class="card-title">${mat}</h3>
+              <p class="card-subtitle">Présent dans ${sallesAvecMat.length} salle(s)</p>
+              <div class="card-tags">
+                ${sallesAvecMat.slice(0, 3).map(s => `<span class="tag">${s.nom}</span>`).join('')}
+                ${sallesAvecMat.length > 3 ? `<span class="tag">+${sallesAvecMat.length - 3}</span>` : ''}
+              </div>
+              <div style="margin-top: 1rem;">
+                <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem;" onclick="alert('Modifier ${mat}')">
+                  ✏️ Modifier
+                </button>
+                <button class="btn btn-danger" style="width: 100%;" onclick="alert('Supprimer ${mat}')">
+                  ✗ Supprimer
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loadSignalements() {
+      const tbody = document.getElementById('signalementsAdmin');
+      
+      tbody.innerHTML = MOCK_DATA.signalements.map(sig => {
+        const dateObj = new Date(sig.date);
+        const dateFormatted = dateObj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+        
+        let statutBadge = '';
+        if (sig.statut === 'en cours') {
+          statutBadge = '<span class="badge badge-warning">En cours</span>';
+        } else if (sig.statut === 'traité') {
+          statutBadge = '<span class="badge badge-success">Traité</span>';
+        } else {
+          statutBadge = '<span class="badge" style="background: var(--border); color: var(--text-gray);">Non traité</span>';
+        }
+        
+        return `
+          <tr>
+            <td>${sig.type === 'matériel' ? '⚠️ Matériel' : '🔍 Objet'}</td>
+            <td>
+              <strong>${sig.salle}</strong><br>
+              <span style="font-size: 0.85rem; color: var(--text-gray);">${sig.reference}</span>
+            </td>
+            <td>${sig.description}</td>
+            <td>${sig.auteur}</td>
+            <td>${dateFormatted}</td>
+            <td>${statutBadge}</td>
+            <td>
+              <select class="form-select" style="font-size: 0.85rem;" onchange="changerStatut(${sig.id}, this.value)">
+                <option value="non traité" ${sig.statut === 'non traité' ? 'selected' : ''}>Non traité</option>
+                <option value="en cours" ${sig.statut === 'en cours' ? 'selected' : ''}>En cours</option>
+                <option value="traité" ${sig.statut === 'traité' ? 'selected' : ''}>Traité</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function changerStatut(id, nouveauStatut) {
+      alert(`Signalement #${id} → ${nouveauStatut}`);
+      // Dans une vraie appli, on mettrait à jour les données
+      loadSignalements();
+    }
+
+    // Charger au démarrage
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAllReservations();
+      loadSalles();
+      loadMateriel();
+      loadSignalements();
+    });
+  </script>
+</body>
+</html>
+

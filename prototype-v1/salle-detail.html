@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room Radar - Détail salle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">📡</span>
+        Room Radar
+      </a>
+      
+      <nav>
+        <ul class="nav-tabs">
+          <li><a href="index.html">Rechercher</a></li>
+          <li><a href="historique.html">Mes réservations</a></li>
+          <li><a href="signalement.html">Signalements</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </nav>
+      
+      <div class="user-menu">
+        <button class="btn btn-secondary" onclick="alert('Scan QR Code')">
+          📷 Scanner QR
+        </button>
+        <div class="user-info">
+          <div class="user-avatar">MD</div>
+          <span>Marie Dupont</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <button class="btn btn-secondary" onclick="window.history.back()" style="margin-bottom: 1rem;">
+      ← Retour
+    </button>
+
+    <div class="detail-container">
+      <!-- Main content -->
+      <div class="detail-main">
+        <div class="detail-card">
+          <img id="salleImage" class="detail-image" alt="">
+          
+          <h1 class="detail-title" id="salleNom"></h1>
+          <p class="detail-subtitle" id="salleRef"></p>
+
+          <div class="detail-info-grid">
+            <div class="detail-info-item">
+              <span class="detail-info-label">Capacité</span>
+              <span class="detail-info-value" id="salleCapacite"></span>
+            </div>
+            <div class="detail-info-item">
+              <span class="detail-info-label">Surface</span>
+              <span class="detail-info-value" id="salleSurface"></span>
+            </div>
+            <div class="detail-info-item">
+              <span class="detail-info-label">Type</span>
+              <span class="detail-info-value" id="salleType"></span>
+            </div>
+            <div class="detail-info-item">
+              <span class="detail-info-label">Bâtiment</span>
+              <span class="detail-info-value" id="salleBatiment"></span>
+            </div>
+          </div>
+
+          <div id="dispoBadge"></div>
+        </div>
+
+        <!-- Matériel -->
+        <div class="detail-card">
+          <h2 class="section-title">Matériel disponible</h2>
+          <div class="material-list" id="materielList"></div>
+        </div>
+
+        <!-- Planning -->
+        <div class="detail-card">
+          <h2 class="section-title">Planning de la semaine</h2>
+          <div class="timeline" id="planning"></div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="detail-sidebar">
+        <!-- Réservation rapide -->
+        <div class="detail-card">
+          <h2 class="section-title">Réserver cette salle</h2>
+          <button class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;" onclick="window.location.href='reservation.html?salle=' + new URLSearchParams(window.location.search).get('id')">
+            📅 Réserver maintenant
+          </button>
+          <button class="btn btn-secondary" style="width: 100%;" onclick="window.location.href='reservation.html?salle=' + new URLSearchParams(window.location.search).get('id') + '&multiple=true'">
+            📆 Réservation groupée
+          </button>
+        </div>
+
+        <!-- Actions -->
+        <div class="detail-card">
+          <h2 class="section-title">Actions</h2>
+          <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem;" onclick="alert('Signaler un problème matériel')">
+            ⚠️ Signaler matériel
+          </button>
+          <button class="btn btn-secondary" style="width: 100%;" onclick="alert('Signaler un objet oublié')">
+            🔍 Objet oublié
+          </button>
+        </div>
+
+        <!-- Localisation -->
+        <div class="detail-card">
+          <h2 class="section-title">Localisation</h2>
+          <div style="text-align: center; padding: 2rem; background: var(--bg-light); border-radius: 0.5rem;">
+            <div style="font-size: 4rem; margin-bottom: 0.5rem;">📍</div>
+            <p id="salleLocalisation"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../mock-data.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const salleId = params.get('id');
+    const salle = getSalleById(salleId);
+
+    if (!salle) {
+      alert('Salle non trouvée');
+      window.location.href = 'index.html';
+    }
+
+    // Afficher les infos de la salle
+    document.getElementById('salleImage').src = salle.image;
+    document.getElementById('salleImage').alt = salle.nom;
+    document.getElementById('salleNom').textContent = salle.nom;
+    document.getElementById('salleRef').textContent = `${salle.reference} • ${salle.batiment} • Étage ${salle.etage}`;
+    document.getElementById('salleCapacite').textContent = `${salle.capacite} personnes`;
+    document.getElementById('salleSurface').textContent = `${salle.surface} m²`;
+    document.getElementById('salleType').textContent = salle.type;
+    document.getElementById('salleBatiment').textContent = `${salle.batiment}, Étage ${salle.etage}`;
+    document.getElementById('salleLocalisation').textContent = `${salle.batiment}, Étage ${salle.etage}`;
+
+    // Badge disponibilité
+    document.getElementById('dispoBadge').innerHTML = `
+      <span class="badge ${salle.disponible ? 'badge-success' : 'badge-danger'}" style="font-size: 1rem; padding: 0.5rem 1rem;">
+        ${salle.disponible ? '✓ Disponible maintenant' : '✗ Occupée actuellement'}
+      </span>
+    `;
+
+    // Matériel
+    document.getElementById('materielList').innerHTML = salle.materiel.map(m => `
+      <div class="material-item">
+        <span>✓</span>
+        <span>${m}</span>
+      </div>
+    `).join('');
+
+    // Planning simplifié (aujourd'hui + demain)
+    const joursSemaine = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'];
+    const creneaux = [
+      { debut: '08:00', fin: '10:00' },
+      { debut: '10:00', fin: '12:00' },
+      { debut: '12:00', fin: '14:00' },
+      { debut: '14:00', fin: '16:00' },
+      { debut: '16:00', fin: '18:00' },
+      { debut: '18:00', fin: '20:00' }
+    ];
+
+    const planningHTML = creneaux.map(creneau => {
+      const reservation = salle.reservations.find(r => 
+        r.debut === creneau.debut && r.date === '2025-11-26'
+      );
+
+      return `
+        <div class="timeline-slot">
+          <div class="timeline-time">${creneau.debut}</div>
+          <div class="timeline-content ${reservation ? 'occupied' : ''}">
+            ${reservation ? `
+              <div class="timeline-event-title">${reservation.motif}</div>
+              <div class="timeline-event-user">${reservation.utilisateur}</div>
+            ` : `
+              <div style="color: var(--text-gray);">Libre</div>
+            `}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('planning').innerHTML = planningHTML;
+  </script>
+</body>
+</html>
+

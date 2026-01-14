@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room Radar - Signalements</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Drawer Navigation -->
+    <nav class="drawer">
+      <div class="drawer-header">
+        <div class="drawer-logo">
+          <span>📡</span>
+          Room Radar
+        </div>
+      </div>
+
+      <div class="drawer-nav">
+        <a href="index.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">🗺️</span>
+          <span>Vue Carte</span>
+        </a>
+        <a href="liste.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">📋</span>
+          <span>Liste des salles</span>
+        </a>
+        <a href="historique.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">📅</span>
+          <span>Mes réservations</span>
+        </a>
+        <a href="signalement.html" class="drawer-nav-item active">
+          <span class="drawer-nav-icon">⚠️</span>
+          <span>Signalements</span>
+        </a>
+        <a href="admin.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">⚙️</span>
+          <span>Administration</span>
+        </a>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="user-profile">
+          <div class="user-avatar">MD</div>
+          <div class="user-info">
+            <div class="user-name">Marie Dupont</div>
+            <div class="user-role">FIL A1</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div style="flex: 1; display: flex; gap: 1rem;">
+          <button class="btn btn-primary" onclick="toggleForm('matériel')">
+            ⚠️ Problème matériel
+          </button>
+          <button class="btn btn-secondary" onclick="toggleForm('objet')">
+            🔍 Objet oublié
+          </button>
+        </div>
+        
+        <div class="top-bar-actions">
+          <button class="icon-btn" onclick="alert('Scanner un QR Code')">
+            📷
+          </button>
+          <button class="icon-btn" onclick="alert('Notifications')">
+            🔔
+            <span class="badge-notif">3</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Signalements</h1>
+            <p class="page-description">Signalez un problème matériel ou un objet oublié</p>
+          </div>
+        </div>
+
+        <!-- Formulaire -->
+        <div id="formSection" class="detail-card" style="display: none; margin-bottom: 2rem;">
+          <h2 class="section-title" id="formTitle"></h2>
+          <form id="signalementForm" onsubmit="return soumettreSignalement(event)">
+            <input type="hidden" id="typeSignalement">
+            
+            <div class="form-group">
+              <label class="form-label">Salle concernée *</label>
+              <select id="salleSelect" class="form-select" required></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description du problème *</label>
+              <textarea id="descriptionInput" class="form-textarea" placeholder="Décrivez le problème en détail..." required></textarea>
+            </div>
+
+            <div id="materielSection" style="display: none;">
+              <div class="form-group">
+                <label class="form-label">Matériel concerné</label>
+                <input type="text" id="materielInput" class="form-input" placeholder="Ex: PC n°12, Vidéoprojecteur...">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Gravité</label>
+                <select id="graviteSelect" class="form-select">
+                  <option value="faible">Faible - Peut attendre</option>
+                  <option value="moyenne">Moyenne - À traiter rapidement</option>
+                  <option value="haute">Haute - Urgent</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="objetSection" style="display: none;">
+              <div class="form-group">
+                <label class="form-label">Type d'objet</label>
+                <input type="text" id="objetTypeInput" class="form-input" placeholder="Ex: Clé USB, Veste, Téléphone...">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Localisation précise</label>
+                <input type="text" id="localisationInput" class="form-input" placeholder="Ex: Sur le bureau, sous la table 3...">
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" onclick="cancelForm()">
+                Annuler
+              </button>
+              <button type="submit" class="btn btn-success">
+                ✓ Envoyer le signalement
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Mes signalements -->
+        <div class="detail-card" style="margin-bottom: 2rem;">
+          <h2 class="section-title">Mes signalements</h2>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Salle</th>
+                  <th>Description</th>
+                  <th>Date</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="signalementsList"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tous les signalements -->
+        <div>
+          <h2 class="section-title">Signalements récents (tous)</h2>
+          <div class="cards-grid" id="tousSignalements"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../mock-data.js"></script>
+  <script>
+    let currentType = null;
+
+    // Charger les salles
+    const salleSelect = document.getElementById('salleSelect');
+    MOCK_DATA.salles.forEach(salle => {
+      const option = document.createElement('option');
+      option.value = salle.id;
+      option.textContent = `${salle.nom} (${salle.reference})`;
+      salleSelect.appendChild(option);
+    });
+
+    function toggleForm(type) {
+      currentType = type;
+      document.getElementById('formSection').style.display = 'block';
+      document.getElementById('typeSignalement').value = type;
+      
+      if (type === 'matériel') {
+        document.getElementById('formTitle').textContent = '⚠️ Signaler un problème matériel';
+        document.getElementById('materielSection').style.display = 'block';
+        document.getElementById('objetSection').style.display = 'none';
+      } else {
+        document.getElementById('formTitle').textContent = '🔍 Signaler un objet oublié';
+        document.getElementById('materielSection').style.display = 'none';
+        document.getElementById('objetSection').style.display = 'block';
+      }
+      
+      document.getElementById('signalementForm').reset();
+      document.getElementById('typeSignalement').value = type;
+      document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelForm() {
+      document.getElementById('formSection').style.display = 'none';
+      document.getElementById('signalementForm').reset();
+    }
+
+    function soumettreSignalement(event) {
+      event.preventDefault();
+      
+      const type = document.getElementById('typeSignalement').value;
+      const salleId = document.getElementById('salleSelect').value;
+      const salle = getSalleById(salleId);
+      const description = document.getElementById('descriptionInput').value;
+      
+      alert(`✓ Signalement envoyé !\n\nType : ${type}\nSalle : ${salle.nom}\nDescription : ${description}\n\nL'équipe technique sera notifiée.`);
+      
+      cancelForm();
+      afficherSignalements();
+      
+      return false;
+    }
+
+    function afficherSignalements() {
+      const tbody = document.getElementById('signalementsList');
+      const mesSignalements = MOCK_DATA.signalements.filter(s => s.auteur.includes('Étudiant'));
+      
+      if (mesSignalements.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 3rem; color: var(--text-gray);">Aucun signalement</td></tr>';
+      } else {
+        tbody.innerHTML = mesSignalements.map(sig => {
+          const dateObj = new Date(sig.date);
+          const dateFormatted = dateObj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+          
+          let statutBadge = '';
+          if (sig.statut === 'en cours') {
+            statutBadge = '<span class="badge badge-warning">En cours</span>';
+          } else if (sig.statut === 'traité') {
+            statutBadge = '<span class="badge badge-success">Traité</span>';
+          } else {
+            statutBadge = '<span class="badge" style="background: var(--border); color: var(--text-gray);">Non traité</span>';
+          }
+          
+          return `
+            <tr>
+              <td style="font-size: 1.25rem;">${sig.type === 'matériel' ? '⚠️' : '🔍'}</td>
+              <td>
+                <strong>${sig.salle}</strong><br>
+                <span style="font-size: 0.85rem; color: var(--text-gray);">${sig.reference}</span>
+              </td>
+              <td>${sig.description}</td>
+              <td>${dateFormatted}</td>
+              <td>${statutBadge}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Tous les signalements
+      const tousDiv = document.getElementById('tousSignalements');
+      tousDiv.innerHTML = MOCK_DATA.signalements.map(sig => {
+        const dateObj = new Date(sig.date);
+        const dateFormatted = dateObj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+        
+        let statutBadge = '';
+        if (sig.statut === 'en cours') {
+          statutBadge = '<span class="badge badge-warning">En cours</span>';
+        } else if (sig.statut === 'traité') {
+          statutBadge = '<span class="badge badge-success">Traité</span>';
+        } else {
+          statutBadge = '<span class="badge" style="background: var(--border); color: var(--text-gray);">Non traité</span>';
+        }
+        
+        return `
+          <div class="card">
+            <div class="card-content">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                <div style="font-size: 2rem;">${sig.type === 'matériel' ? '⚠️' : '🔍'}</div>
+                ${statutBadge}
+              </div>
+              <h3 class="card-title">${sig.salle}</h3>
+              <p class="card-subtitle">${sig.reference}</p>
+              <p style="margin-bottom: 1rem; line-height: 1.6;">${sig.description}</p>
+              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-gray);">
+                <span>Par ${sig.auteur}</span>
+                <span>${dateFormatted}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', afficherSignalements);
+  </script>
+</body>
+</html>
+

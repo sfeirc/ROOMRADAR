@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room Radar - Recherche de salles</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">📡</span>
+        Room Radar
+      </a>
+      
+      <nav>
+        <ul class="nav-tabs">
+          <li><a href="index.html" class="active">Rechercher</a></li>
+          <li><a href="historique.html">Mes réservations</a></li>
+          <li><a href="signalement.html">Signalements</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </nav>
+      
+      <div class="user-menu">
+        <button class="btn btn-secondary" onclick="alert('Scan QR Code (fonctionnalité simulée)')">
+          📷 Scanner QR
+        </button>
+        <div class="user-info">
+          <div class="user-avatar">MD</div>
+          <span>Marie Dupont</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div class="page-header">
+      <h1 class="page-title">Rechercher une salle</h1>
+      <p class="page-description">Trouvez et réservez la salle parfaite pour votre activité</p>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="search-section">
+      <div class="search-bar">
+        <input 
+          type="text" 
+          id="searchInput"
+          class="search-input" 
+          placeholder="Rechercher par nom, référence ou bâtiment..."
+        >
+        <button class="btn btn-primary" onclick="rechercherSalles()">
+          🔍 Rechercher
+        </button>
+      </div>
+
+      <div class="filters">
+        <div class="filter-group">
+          <label class="filter-label">Type de salle</label>
+          <select id="filterType" class="filter-select" onchange="rechercherSalles()">
+            <option value="">Tous les types</option>
+            <option value="Amphithéâtre">Amphithéâtre</option>
+            <option value="Salle TP">Salle TP</option>
+            <option value="Salle TD">Salle TD</option>
+            <option value="Salle de réunion">Salle de réunion</option>
+            <option value="Laboratoire">Laboratoire</option>
+            <option value="Atelier">Atelier</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Capacité minimale</label>
+          <select id="filterCapacite" class="filter-select" onchange="rechercherSalles()">
+            <option value="">Toutes capacités</option>
+            <option value="10">10+ personnes</option>
+            <option value="20">20+ personnes</option>
+            <option value="30">30+ personnes</option>
+            <option value="50">50+ personnes</option>
+            <option value="100">100+ personnes</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Disponibilité</label>
+          <select id="filterDispo" class="filter-select" onchange="rechercherSalles()">
+            <option value="">Toutes</option>
+            <option value="true">Disponibles uniquement</option>
+            <option value="false">Occupées uniquement</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">&nbsp;</label>
+          <button class="btn btn-secondary" onclick="resetFilters()">
+            ↺ Réinitialiser
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="resultats">
+      <div class="cards-grid" id="sallesGrid"></div>
+    </div>
+  </main>
+
+  <script src="../mock-data.js"></script>
+  <script>
+    // Afficher toutes les salles au chargement
+    window.addEventListener('DOMContentLoaded', () => {
+      afficherSalles(MOCK_DATA.salles);
+    });
+
+    function rechercherSalles() {
+      const recherche = document.getElementById('searchInput').value;
+      const type = document.getElementById('filterType').value;
+      const capaciteMin = document.getElementById('filterCapacite').value;
+      const dispo = document.getElementById('filterDispo').value;
+
+      const criteres = {
+        recherche: recherche,
+        type: type || undefined,
+        capaciteMin: capaciteMin ? parseInt(capaciteMin) : undefined,
+        disponible: dispo ? (dispo === 'true') : undefined
+      };
+
+      const salles = filtrerSalles(criteres);
+      afficherSalles(salles);
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterType').value = '';
+      document.getElementById('filterCapacite').value = '';
+      document.getElementById('filterDispo').value = '';
+      afficherSalles(MOCK_DATA.salles);
+    }
+
+    function afficherSalles(salles) {
+      const grid = document.getElementById('sallesGrid');
+      
+      if (salles.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3 class="empty-title">Aucune salle trouvée</h3>
+            <p>Essayez de modifier vos critères de recherche</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = salles.map(salle => `
+        <div class="card" onclick="window.location.href='salle-detail.html?id=${salle.id}'">
+          <img src="${salle.image}" alt="${salle.nom}" class="card-image">
+          <div class="card-content">
+            <h3 class="card-title">${salle.nom}</h3>
+            <p class="card-subtitle">${salle.reference} • ${salle.batiment}</p>
+            
+            <div class="card-info">
+              <div class="info-row">
+                <span>👥</span>
+                <span>${salle.capacite} personnes</span>
+              </div>
+              <div class="info-row">
+                <span>📐</span>
+                <span>${salle.surface} m²</span>
+              </div>
+              <div class="info-row">
+                <span>🏢</span>
+                <span>${salle.type}</span>
+              </div>
+            </div>
+
+            <div class="card-tags">
+              ${salle.materiel.slice(0, 3).map(m => `<span class="tag">${m}</span>`).join('')}
+              ${salle.materiel.length > 3 ? `<span class="tag">+${salle.materiel.length - 3}</span>` : ''}
+            </div>
+
+            <div>
+              <span class="badge ${salle.disponible ? 'badge-success' : 'badge-danger'}">
+                ${salle.disponible ? '✓ Disponible' : '✗ Occupée'}
+              </span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Recherche en temps réel
+    document.getElementById('searchInput')?.addEventListener('input', rechercherSalles);
+  </script>
+</body>
+</html>
+

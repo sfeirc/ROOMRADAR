@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room Radar - Réservation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">📡</span>
+        Room Radar
+      </a>
+      
+      <nav>
+        <ul class="nav-tabs">
+          <li><a href="index.html">Rechercher</a></li>
+          <li><a href="historique.html">Mes réservations</a></li>
+          <li><a href="signalement.html">Signalements</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </nav>
+      
+      <div class="user-menu">
+        <button class="btn btn-secondary" onclick="alert('Scan QR Code')">
+          📷 Scanner QR
+        </button>
+        <div class="user-info">
+          <div class="user-avatar">MD</div>
+          <span>Marie Dupont</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <button class="btn btn-secondary" onclick="window.history.back()" style="margin-bottom: 1rem;">
+      ← Retour
+    </button>
+
+    <div class="page-header">
+      <h1 class="page-title" id="pageTitle">Nouvelle réservation</h1>
+      <p class="page-description">Remplissez le formulaire pour réserver une salle</p>
+    </div>
+
+    <div class="detail-container">
+      <!-- Formulaire -->
+      <div class="detail-main">
+        <div class="detail-card">
+          <form id="reservationForm" onsubmit="return soumettreReservation(event)">
+            <div class="form-group">
+              <label class="form-label">Salle *</label>
+              <select id="salleSelect" class="form-select" required>
+                <option value="">Sélectionnez une salle</option>
+              </select>
+            </div>
+
+            <div id="multipleSection" style="display: none;">
+              <div class="alert alert-warning">
+                📆 Mode réservation groupée : vous pouvez ajouter plusieurs créneaux
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Date *</label>
+              <input type="date" id="dateInput" class="form-input" required min="2025-11-26">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Heure de début *</label>
+                <input type="time" id="debutInput" class="form-input" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Heure de fin *</label>
+                <input type="time" id="finInput" class="form-input" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Motif de la réservation *</label>
+              <input type="text" id="motifInput" class="form-input" placeholder="Ex: Réunion de projet, TP, Présentation..." required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Remarques (optionnel)</label>
+              <textarea id="remarquesInput" class="form-textarea" placeholder="Informations supplémentaires..."></textarea>
+            </div>
+
+            <div class="alert alert-warning">
+              ⚠️ Règles de réservation :
+              <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                <li>Maximum 3 heures par créneau</li>
+                <li>Réservation entre 8h et 20h uniquement</li>
+                <li>Annulation possible jusqu'à 2h avant le début</li>
+              </ul>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" onclick="window.history.back()">
+                Annuler
+              </button>
+              <button type="submit" class="btn btn-success">
+                ✓ Confirmer la réservation
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Récapitulatif -->
+      <div class="detail-sidebar">
+        <div class="detail-card">
+          <h2 class="section-title">Récapitulatif</h2>
+          <div id="recap">
+            <div class="empty-state" style="padding: 2rem 1rem;">
+              <div class="empty-icon">📝</div>
+              <p>Remplissez le formulaire pour voir le récapitulatif</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <h2 class="section-title">Informations</h2>
+          <p style="font-size: 0.9rem; color: var(--text-gray); line-height: 1.8;">
+            💡 Vous pouvez scanner le QR code dans une salle pour la réserver directement.
+            <br><br>
+            📧 Vous recevrez une confirmation par email.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../mock-data.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const salleParam = params.get('salle');
+    const multipleParam = params.get('multiple');
+
+    // Charger les salles
+    const salleSelect = document.getElementById('salleSelect');
+    MOCK_DATA.salles.forEach(salle => {
+      const option = document.createElement('option');
+      option.value = salle.id;
+      option.textContent = `${salle.nom} (${salle.reference}) - ${salle.capacite} pers.`;
+      if (salleParam && parseInt(salleParam) === salle.id) {
+        option.selected = true;
+      }
+      salleSelect.appendChild(option);
+    });
+
+    // Mode groupé
+    if (multipleParam) {
+      document.getElementById('pageTitle').textContent = 'Réservation groupée';
+      document.getElementById('multipleSection').style.display = 'block';
+    }
+
+    // Date par défaut (demain)
+    const demain = new Date();
+    demain.setDate(demain.getDate() + 1);
+    document.getElementById('dateInput').value = demain.toISOString().split('T')[0];
+
+    // Mise à jour du récapitulatif en temps réel
+    function updateRecap() {
+      const salleId = document.getElementById('salleSelect').value;
+      const date = document.getElementById('dateInput').value;
+      const debut = document.getElementById('debutInput').value;
+      const fin = document.getElementById('finInput').value;
+      const motif = document.getElementById('motifInput').value;
+
+      if (!salleId || !date || !debut || !fin) {
+        return;
+      }
+
+      const salle = getSalleById(salleId);
+      const dateObj = new Date(date);
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      const dateFormatted = dateObj.toLocaleDateString('fr-FR', options);
+
+      document.getElementById('recap').innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <div>
+            <div style="font-size: 0.85rem; color: var(--text-gray); margin-bottom: 0.25rem;">Salle</div>
+            <div style="font-weight: 600;">${salle.nom}</div>
+            <div style="font-size: 0.9rem; color: var(--text-gray);">${salle.reference}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.85rem; color: var(--text-gray); margin-bottom: 0.25rem;">Date</div>
+            <div style="font-weight: 600;">${dateFormatted}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.85rem; color: var(--text-gray); margin-bottom: 0.25rem;">Horaire</div>
+            <div style="font-weight: 600;">${debut} - ${fin}</div>
+          </div>
+          ${motif ? `
+            <div>
+              <div style="font-size: 0.85rem; color: var(--text-gray); margin-bottom: 0.25rem;">Motif</div>
+              <div style="font-weight: 600;">${motif}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // Écouter les changements
+    document.getElementById('salleSelect').addEventListener('change', updateRecap);
+    document.getElementById('dateInput').addEventListener('change', updateRecap);
+    document.getElementById('debutInput').addEventListener('change', updateRecap);
+    document.getElementById('finInput').addEventListener('change', updateRecap);
+    document.getElementById('motifInput').addEventListener('input', updateRecap);
+
+    function soumettreReservation(event) {
+      event.preventDefault();
+      
+      const salle = getSalleById(document.getElementById('salleSelect').value);
+      const date = document.getElementById('dateInput').value;
+      const debut = document.getElementById('debutInput').value;
+      const fin = document.getElementById('finInput').value;
+      
+      alert(`✓ Réservation confirmée !\n\nSalle : ${salle.nom}\nDate : ${date}\nHoraire : ${debut} - ${fin}\n\nVous recevrez un email de confirmation.`);
+      window.location.href = 'historique.html';
+      
+      return false;
+    }
+
+    // Update récap initial si salle pré-sélectionnée
+    if (salleParam) {
+      updateRecap();
+    }
+  </script>
+</body>
+</html>
+

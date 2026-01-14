@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room Radar - Vue Carte</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Drawer Navigation -->
+    <nav class="drawer">
+      <div class="drawer-header">
+        <div class="drawer-logo">
+          <span>📡</span>
+          Room Radar
+        </div>
+      </div>
+
+      <div class="drawer-nav">
+        <a href="index.html" class="drawer-nav-item active">
+          <span class="drawer-nav-icon">🗺️</span>
+          <span>Vue Carte</span>
+        </a>
+        <a href="liste.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">📋</span>
+          <span>Liste des salles</span>
+        </a>
+        <a href="historique.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">📅</span>
+          <span>Mes réservations</span>
+        </a>
+        <a href="signalement.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">⚠️</span>
+          <span>Signalements</span>
+        </a>
+        <a href="admin.html" class="drawer-nav-item">
+          <span class="drawer-nav-icon">⚙️</span>
+          <span>Administration</span>
+        </a>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="user-profile">
+          <div class="user-avatar">MD</div>
+          <div class="user-info">
+            <div class="user-name">Marie Dupont</div>
+            <div class="user-role">FIL A1</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div class="search-bar-top">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            class="search-input-top" 
+            placeholder="Rechercher une salle, un bâtiment..."
+            id="searchTopBar"
+          >
+        </div>
+        
+        <div class="top-bar-actions">
+          <button class="icon-btn" onclick="alert('Scanner un QR Code')">
+            📷
+          </button>
+          <button class="icon-btn" onclick="alert('Notifications')">
+            🔔
+            <span class="badge-notif">3</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Vue Carte Interactive</h1>
+            <p class="page-description">Cliquez sur un bâtiment pour voir les salles disponibles</p>
+          </div>
+          <button class="btn btn-primary" onclick="window.location.href='reservation.html'">
+            + Nouvelle réservation
+          </button>
+        </div>
+
+        <!-- Map -->
+        <div class="map-container">
+          <div class="map-placeholder">
+            <div class="building-marker building-a" onclick="filtrerParBatiment('Bâtiment A')" title="Bâtiment A">
+              🏛️
+            </div>
+            <div class="building-marker building-b" onclick="filtrerParBatiment('Bâtiment B')" title="Bâtiment B">
+              🏢
+            </div>
+            <div class="building-marker building-c" onclick="filtrerParBatiment('Bâtiment C')" title="Bâtiment C">
+              🏫
+            </div>
+            <div class="building-marker building-d" onclick="filtrerParBatiment('Bâtiment D')" title="Bâtiment D">
+              🏗️
+            </div>
+            <div class="building-marker building-e" onclick="filtrerParBatiment('Bâtiment E')" title="Bâtiment E">
+              🏭
+            </div>
+            <div style="position: absolute; top: 1rem; left: 1rem; background: rgba(255,255,255,0.9); padding: 1rem; border-radius: 0.5rem; font-size: 0.9rem; color: var(--text-dark);">
+              🗺️ Plan du campus IMT Atlantique
+            </div>
+          </div>
+        </div>
+
+        <!-- Salles du bâtiment sélectionné -->
+        <div id="sallesSection" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 class="section-title" id="batimentTitle" style="margin: 0;"></h2>
+            <button class="btn btn-ghost" onclick="resetBatiment()">
+              ✕ Fermer
+            </button>
+          </div>
+          <div class="cards-grid" id="sallesGrid"></div>
+        </div>
+
+        <!-- Salles populaires -->
+        <div style="margin-top: 3rem;">
+          <h2 class="section-title">Salles populaires</h2>
+          <div class="cards-grid" id="popularSalles"></div>
+        </div>
+
+        <!-- Statistiques -->
+        <div style="margin-top: 3rem;">
+          <h2 class="section-title">Statistiques en temps réel</h2>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Salles disponibles</div>
+              <div class="stat-value">4/6</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #22c55e, #16a34a);">
+              <div class="stat-label">Taux d'occupation</div>
+              <div class="stat-value">67%</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+              <div class="stat-label">Réservations aujourd'hui</div>
+              <div class="stat-value">12</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+              <div class="stat-label">Signalements actifs</div>
+              <div class="stat-value">2</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../mock-data.js"></script>
+  <script>
+    let batimentSelectionne = null;
+
+    function filtrerParBatiment(batiment) {
+      batimentSelectionne = batiment;
+      const salles = MOCK_DATA.salles.filter(s => s.batiment === batiment);
+      
+      document.getElementById('sallesSection').style.display = 'block';
+      document.getElementById('batimentTitle').textContent = batiment;
+      afficherSalles(salles, 'sallesGrid');
+      
+      // Scroll vers les salles
+      document.getElementById('sallesSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetBatiment() {
+      batimentSelectionne = null;
+      document.getElementById('sallesSection').style.display = 'none';
+    }
+
+    function afficherSalles(salles, containerId) {
+      const container = document.getElementById(containerId);
+      
+      if (salles.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3 class="empty-title">Aucune salle trouvée</h3>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = salles.map(salle => `
+        <div class="card" onclick="window.location.href='salle-detail.html?id=${salle.id}'">
+          <img src="${salle.image}" alt="${salle.nom}" class="card-image">
+          <div class="card-content">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">${salle.nom}</h3>
+                <p class="card-subtitle">${salle.reference}</p>
+              </div>
+              <span class="badge ${salle.disponible ? 'badge-success' : 'badge-danger'}">
+                ${salle.disponible ? '✓' : '✗'}
+              </span>
+            </div>
+            
+            <div class="card-info">
+              <div class="info-row">
+                <div class="info-icon">👥</div>
+                <span>${salle.capacite} personnes</span>
+              </div>
+              <div class="info-row">
+                <div class="info-icon">📐</div>
+                <span>${salle.surface} m²</span>
+              </div>
+              <div class="info-row">
+                <div class="info-icon">🏢</div>
+                <span>${salle.type}</span>
+              </div>
+            </div>
+
+            <div class="card-tags">
+              ${salle.materiel.slice(0, 2).map(m => `<span class="tag">${m}</span>`).join('')}
+              ${salle.materiel.length > 2 ? `<span class="tag">+${salle.materiel.length - 2}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Recherche dans la top bar
+    document.getElementById('searchTopBar').addEventListener('input', (e) => {
+      const terme = e.target.value.toLowerCase();
+      if (terme.length < 2) return;
+      
+      const salles = MOCK_DATA.salles.filter(s => 
+        s.nom.toLowerCase().includes(terme) ||
+        s.reference.toLowerCase().includes(terme) ||
+        s.batiment.toLowerCase().includes(terme)
+      );
+      
+      if (salles.length > 0) {
+        document.getElementById('sallesSection').style.display = 'block';
+        document.getElementById('batimentTitle').textContent = 'Résultats de recherche';
+        afficherSalles(salles, 'sallesGrid');
+      }
+    });
+
+    // Afficher salles populaires (les 3 premières)
+    window.addEventListener('DOMContentLoaded', () => {
+      const populaires = MOCK_DATA.salles.slice(0, 3);
+      afficherSalles(populaires, 'popularSalles');
+    });
+  </script>
+</body>
+</html>
+
